@@ -1,0 +1,20 @@
+{
+  "name": "Simulador BCE - Transmisión Monetaria",
+  "short_name": "Simulador BCE",
+  "description": "Simulador de política monetaria del BCE (Canal Bancario, Corporativo y Hogares) para ICADE.",
+  "start_url": "./Simulador_BCE_Transmision_Monetaria.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f2236",
+  "theme_color": "#0f2236",
+  "orientation": "any",
+  "categories": ["education", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simulador BCE · Transmisión Monetaria (Banco · Empresa · Hipoteca) | ICADE</title>
+  
+  <!-- Configuración Progressive Web App (PWA) / Modo App -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="theme-color" content="#0f2236">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="Simulador BCE">
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --surface:#ffffff;
+      --surface-subtle:#f8fafc;
+      --navy:#0f2236;
+      --navy-light:#1d3550;
+      --text:#172e45;
+      --muted:#5f758a;
+      --line:#dbe4ed;
+      --green:#0b8271;
+      --green-dark:#085b4f;
+      --green-soft:#ddf4ef;
+      --gold:#b87508;
+      --gold-soft:#fef3db;
+      --red:#c4412d;
+      --red-soft:#fae4e0;
+      --blue:#1d63b8;
+      --blue-soft:#e2eeff;
+      --purple:#6e3bb5;
+      --shadow:0 12px 30px rgba(15,34,54,.07);
+      --shadow-sm:0 4px 12px rgba(15,34,54,.04);
+      --radius:16px;
+      --radius-sm:10px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.5}
+    main{max-width:1240px;margin:auto;padding:30px 20px 80px}
+    h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0;color:var(--navy)}
+    h1{font-size:clamp(34px,4.5vw,56px);line-height:1.08;margin:8px 0 14px;max-width:1050px}
+    h2{font-size:28px;margin-bottom:8px}
+    h3{font-size:21px;margin-bottom:6px}
+    h4{font-size:16px}
+    p{line-height:1.6;margin:0}
+
+    /* Header & Eyebrow */
+    .top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;font-weight:800;color:var(--green);display:flex;align-items:center;gap:6px}
+    .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green)}
+    .header-actions{display:flex;gap:10px;align-items:center}
+    .action-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--navy);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+    .action-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .lead{max-width:960px;color:var(--muted);font-size:17px;line-height:1.6}
+
+    /* Badges & Empirical Banner */
+    .empirical-banner{background:#edf7f5;border:1px solid #b8e2d9;border-radius:12px;padding:12px 18px;margin:18px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .empirical-banner span{font-size:13px;color:#085b4f;font-weight:600}
+    .empirical-badge{display:inline-flex;align-items:center;gap:6px;background:#0b8271;color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:999px}
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+    .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px;box-shadow:var(--shadow-sm)}
+    .chip b{color:var(--navy)}
+    .chip-tag{font-size:10px;text-transform:uppercase;font-weight:800;padding:2px 7px;border-radius:999px}
+    .chip-tag.bank{background:var(--green-soft);color:var(--green)}
+    .chip-tag.company{background:var(--gold-soft);color:var(--gold)}
+    .chip-tag.home{background:var(--red-soft);color:var(--red)}
+
+    /* Tabs */
+    .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:24px;scrollbar-width:thin}
+    .tab{appearance:none;border:0;background:none;border-bottom:3px solid transparent;padding:14px 18px;cursor:pointer;white-space:nowrap;color:var(--muted);font-weight:700;font-size:15px;margin-bottom:-2px;transition:all .15s}
+    .tab:hover{color:var(--navy)}
+    .tab.active{color:var(--navy);border-bottom-color:var(--green);font-weight:800}
+    section[hidden]{display:none !important}
+
+    /* Panels & Cards */
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+    .small{font-size:13px;color:var(--muted);line-height:1.55}
+
+    /* Controllers & Sliders */
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+    .controller-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .rate-big{font-size:52px;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--navy)}
+    .delta-bce{font-weight:800;font-size:14px;display:inline-block;padding:3px 9px;border-radius:6px}
+    .delta-bce.pos{background:var(--green-soft);color:var(--green-dark)}
+    .delta-bce.neg{background:var(--blue-soft);color:var(--blue)}
+    .delta-bce.neutral{background:#eef3f7;color:var(--muted)}
+    .control{width:100%;accent-color:var(--green);margin:16px 0 6px;cursor:pointer;height:8px}
+    .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+    .btnrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+    .btn{appearance:none;border:1px solid var(--line);background:#f7f9fc;color:var(--navy);border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer;font-size:13px;transition:all .15s}
+    .btn:hover{background:#e8edf3}
+    .btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+    /* KPI Cards */
+    .hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+    .hero-kpi{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface-subtle);position:relative;overflow:hidden}
+    .hero-kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+    .hero-kpi.bank-kpi::before{background:var(--green)}
+    .hero-kpi.comp-kpi::before{background:var(--gold)}
+    .hero-kpi.home-kpi::before{background:var(--red)}
+    .hero-kpi .name{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;display:flex;justify-content:space-between}
+    .hero-kpi .val{font-size:32px;font-weight:800;letter-spacing:-.04em;margin:8px 0 4px;color:var(--navy)}
+    .hero-kpi .delta{font-size:13px;font-weight:800}
+    .good{color:var(--green)} .warn{color:var(--gold)} .bad{color:var(--red)}
+
+    /* Catalog / Native Selector */
+    .catalog-box{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+    .catalog-title{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+    .catalog-search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--navy);margin-bottom:12px;outline:none}
+    .catalog-search:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(11,130,113,.12)}
+    .entity-pills{display:flex;flex-wrap:wrap;gap:8px}
+    .entity-pill{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+    .entity-pill:hover{border-color:var(--navy);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+    .entity-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .entity-pill .badge{font-size:11px;font-weight:600;opacity:.8}
+
+    /* Comparison Bar Chart */
+    .compare-svg{display:block;width:100%;height:290px;margin-top:14px}
+    .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;font-size:13px;color:var(--muted)}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+    /* Tables */
+    .compare-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+    .compare-table th,.compare-table td{padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+    .compare-table th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#f6f9fc;font-weight:800}
+    .timeline-table tbody tr{cursor:pointer;transition:background .1s}
+    .timeline-table tbody tr:hover{background:#f4f9fd}
+    .timeline-table .selected-horizon{background:#eaf3fc !important}
+    .horizon-label{display:inline-block;background:#dce7f3;color:#1c395a;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:800;margin-right:8px}
+    .selected-horizon .horizon-label{background:var(--navy);color:#fff}
+    .cell-sub{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+    .tablelink{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+    .tablelink:hover{text-decoration:underline;color:var(--green)}
+
+    /* Entity Individual Pages */
+    .entity-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+    .entity-title{display:flex;align-items:center;gap:12px}
+    .icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;color:#fff}
+    .icon.bank{background:var(--green)} .icon.company{background:var(--gold)} .icon.home{background:var(--red)} .icon.matrix{background:var(--purple)}
+    .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .tag.green{background:var(--green-soft);color:var(--green-dark)}
+    .tag.gold{background:var(--gold-soft);color:var(--gold)}
+    .tag.red{background:var(--red-soft);color:var(--red)}
+    .tag.purple{background:#efe8fc;color:var(--purple)}
+    .tag.blue{background:var(--blue-soft);color:var(--blue)}
+
+    .sim-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px}
+    .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+    .result-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface-subtle)}
+    .result-card .label{font-size:12px;color:var(--muted);font-weight:700}
+    .result-card .num{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:6px 0 4px;color:var(--navy)}
+    .minichart{display:block;width:100%;height:190px}
+    .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    .fact{background:var(--surface-subtle);border:1px solid var(--line);border-radius:14px;padding:15px}
+    .fact .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+    .fact .v{font-size:26px;font-weight:800;letter-spacing:-.04em;margin-top:5px;color:var(--navy)}
+    .fact p{font-size:12px;color:var(--muted);margin-top:4px}
+
+    /* Theory Callout Box */
+    .theory-box{background:#fdfcf9;border-left:4px solid var(--green);padding:18px 20px;border-radius:0 12px 12px 0;margin:18px 0;box-shadow:var(--shadow-sm)}
+    .theory-box h4{color:var(--navy);font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+
+    /* Bank Timeline Cards */
+    .bank-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+    .time-stage{padding:18px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:14px;transition:all .15s;cursor:pointer}
+    .time-stage:hover{border-color:var(--green);box-shadow:var(--shadow-sm)}
+    .time-stage.chosen{border-color:var(--green);background:#f2faf7;box-shadow:inset 0 0 0 1px var(--green)}
+    .stage-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+    .stage-stat{font-weight:800;font-size:28px;margin-top:10px;letter-spacing:-.03em;color:var(--navy)}
+    .mini-track{height:8px;border-radius:99px;background:#e2eaee;overflow:hidden;margin-top:10px}
+    .mini-track span{display:block;height:100%;border-radius:99px}
+    .stage-caption{font-size:12px;color:var(--muted);margin-top:4px}
+
+    /* Company Cards Grid */
+    .company-triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .company-mini{border:1px solid var(--line);border-radius:15px;padding:18px;background:var(--surface-subtle);display:flex;flex-direction:column}
+    .company-mini h3{font-size:22px;display:flex;justify-content:space-between;align-items:center}
+    .company-mini .level{font-weight:800;color:var(--gold);font-size:12px;margin:4px 0 10px}
+    .company-mini .value{font-size:30px;font-weight:800;margin:6px 0;color:var(--navy)}
+    .company-mini .factline{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}
+    .company-mini .factline strong{text-align:right;color:var(--navy)}
+
+    /* Form Fields */
+    .formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+    .field input,.field select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--navy);outline:none}
+    .field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(11,130,113,.12)}
+    .edit-panel summary{cursor:pointer;font-size:17px;font-weight:800;padding:6px 0}
+
+    /* Heatmap / Matrix */
+    .heatmap-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;text-align:center}
+    .heatmap-table th,.heatmap-table td{padding:10px 8px;border:1px solid var(--line)}
+    .heatmap-table th{background:#f1f5f9;font-weight:800}
+    .cell-heat{font-weight:800;border-radius:6px;padding:4px 6px;display:inline-block;min-width:65px}
+
+    /* News Grid */
+    .newsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .news{border:1px solid var(--line);border-radius:15px;padding:18px;background:#fff}
+    .news .tagline{font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+    .news h4{font-size:22px;margin-bottom:6px;color:var(--navy)}
+    .news p{font-size:13px;color:var(--muted)}
+    .news a{color:var(--green);font-weight:700;text-decoration:none}
+    .news a:hover{text-decoration:underline}
+
+    /* Navtiles */
+    .navtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+    .navtile{text-align:left;border:1px solid var(--line);background:var(--surface-subtle);padding:18px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--text);transition:all .15s}
+    .navtile strong{font-size:19px;color:var(--navy)}.navtile:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow)}
+    .navtile>span:last-child{color:var(--muted);font-size:13px}
+
+    /* Modal / Alert for Copy */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(15px);pointer-events:none;transition:all .25s ease-out;z-index:9999}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    .footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+    /* Responsive */
+    @media(max-width:980px){.hero-grid,.sim-grid,.company-triple,.newsgrid,.formgrid,.bank-timeline{grid-template-columns:1fr}}
+    @media(max-width:720px){
+      main{padding:18px 12px 60px}
+      .panel{padding:16px}
+      .rate-big{font-size:42px}
+      .hero-metrics,.results,.facts,.navtiles{grid-template-columns:1fr}
+      .compare-table{font-size:12px;display:block;overflow-x:auto}
+    }
+
+    /* Print styles */
+    @media print{
+      body{background:#fff;color:#000}
+      .tabs,.btnrow,.action-btn,.catalog-box,.edit-panel,.control,.ticks,.empirical-banner{display:none !important}
+      section[hidden]{display:block !important}
+      .panel{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;margin-bottom:15px}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top-bar">
+    <div class="eyebrow">ICADE · Análisis de Servicios Financieros · Transmisión de Política Monetaria</div>
+    <div class="header-actions">
+      <button class="action-btn" id="btnInstallApp" style="display:none;background:#0b8271;color:#fff;border-color:#0b8271">📲 Instalar App</button>
+      <button class="action-btn" id="btnFullscreen">⛶ Pantalla Completa</button>
+      <button class="action-btn" id="btnCopyReport">📋 Copiar Resumen</button>
+      <button class="action-btn" id="btnPrint">🖨️ Imprimir / PDF</button>
+      <button class="action-btn" id="btnResetAll">↺ Restablecer</button>
+    </div>
+  </div>
+
+  <h1>Un shock de tipos del BCE, tres canales a la vez</h1>
+  <p class="lead">Simulador empírico del impacto de la política monetaria en el <b>margen bancario</b>, la <b>cobertura de intereses corporativa</b> y el <b>esfuerzo financiero de los hogares</b>. Calibrado con evidencia cuantitativa del <b>Banco de España (Documento Ocasional 2312)</b>, el INE y cuentas consolidadas oficiales.</p>
+
+  <!-- Banner de Evidencia Empírica (Opción B) -->
+  <div class="empirical-banner">
+    <div>
+      <span class="empirical-badge">✓ Opción B: Calibración Empírica</span>
+      <span style="margin-left:8px">Parámetros contrastados con la evidencia empírica del Banco de España (Mayordomo & Roibás, 2023) y el IEF.</span>
+    </div>
+    <a href="#newsPage" class="action-btn" style="padding:4px 10px;font-size:11px" onclick="document.querySelector('[data-tab=newsPage]').click();">Ver Fuentes Primarias ↗</a>
+  </div>
+
+  <!-- Chips de Estado Global -->
+  <div class="chips">
+    <span class="chip">Tipo BCE: <b id="chipRate">2,50 %</b> (Ref. Facilidad de Depósito)</span>
+    <span class="chip" id="chipBank"><span class="chip-tag bank">Banco</span> Santander · Créditos <b>1.037.288 M€</b> · Depósitos <b>1.041.200 M€</b></span>
+    <span class="chip" id="chipCompany"><span class="chip-tag company">Empresa</span> Telefónica · EBITDA <b>11.918 M€</b> · Deuda Neta <b>26.824 M€</b></span>
+    <span class="chip" id="chipHome"><span class="chip-tag home">Hogar</span> Hipoteca INE · Principal <b>163.738 €</b> · Renta <b>2.800 €/m</b></span>
+  </div>
+
+  <!-- Pestañas de Navegación -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="homeCompare">Comparativa Global</button>
+    <button class="tab" id="tabBank" data-tab="bankPage">Canal Bancario</button>
+    <button class="tab" id="tabCompany" data-tab="companyPage">Canal Corporativo</button>
+    <button class="tab" id="tabHome" data-tab="mortgagePage">Canal Hogares (Hipotecas)</button>
+    <button class="tab" data-tab="matrixPage">Matriz de Estrés & Heatmap</button>
+    <button class="tab" data-tab="newsPage">Fuentes & Metodología Empírica</button>
+  </nav>
+
+  <!-- PESTAÑA 1: COMPARATIVA GENERAL -->
+  <section id="homeCompare">
+    <div class="hero-grid">
+      <!-- Controlador Central del BCE -->
+      <div class="panel">
+        <div class="controller-head">
+          <div>
+            <div class="small">Tipo oficial del BCE (DFR / MRO)</div>
+            <div class="rate-big" id="compareRate">2,50 %</div>
+          </div>
+          <div style="text-align:right">
+            <div class="delta-bce neutral" id="compareDelta">Escenario Base (2,50 %)</div>
+            <div class="small" style="margin-top:6px">Horizonte temporal: <b id="compareMonthsTxt" style="color:var(--navy)">12 meses</b></div>
+          </div>
+        </div>
+        <input id="compareSlider" class="control" type="range" min="0" max="6" step="0.25" value="2.5">
+        <div class="ticks"><span>0,00 % (ZIRP)</span><span>Base 2,50 %</span><span>6,00 % (Shock restrictivo)</span></div>
+        
+        <div class="small" style="margin-top:14px;font-weight:700">Shocks rápidos de política monetaria:</div>
+        <div class="btnrow" id="compareRates">
+          <button class="btn" data-rate="0.5">0,50 % (−200 pb)</button>
+          <button class="btn" data-rate="1.5">1,50 % (−100 pb)</button>
+          <button class="btn active" data-rate="2.5">2,50 % (Base)</button>
+          <button class="btn" data-rate="3.5">3,50 % (+100 pb)</button>
+          <button class="btn" data-rate="4.5">4,50 % (+200 pb)</button>
+        </div>
+
+        <div class="small" style="margin-top:14px;font-weight:700">Horizonte de transmisión del shock:</div>
+        <div class="btnrow" id="compareHorizons">
+          <button class="btn" data-month="3">⚡ 3 meses (Inmediato)</button>
+          <button class="btn active" data-month="12">⏱️ 12 meses (Medio plazo)</button>
+          <button class="btn" data-month="24">🏛️ 24 meses (Maduración total)</button>
+        </div>
+      </div>
+
+      <!-- Tarjetas Resumen Ejecutivo (KPIs) -->
+      <div class="panel">
+        <h3>Lectura Ejecutiva del Shock</h3>
+        <p class="small">Impacto simultáneo en las tres variables representativas de la economía real y financiera frente al escenario base.</p>
+        <div class="hero-metrics">
+          <div class="hero-kpi bank-kpi">
+            <div class="name"><span id="qBankName">Santander</span> <span class="tag green" style="padding:2px 6px;font-size:10px">Banco</span></div>
+            <div class="val" id="quickBankVal">0,0 %</div>
+            <div class="delta good" id="quickBankDelta">Margen Neto*</div>
+            <p class="small" style="margin-top:5px;font-size:11px">NII menos coste de riesgo adicional</p>
+          </div>
+          <div class="hero-kpi comp-kpi">
+            <div class="name"><span id="qCompName">Telefónica</span> <span class="tag gold" style="padding:2px 6px;font-size:10px">Empresa</span></div>
+            <div class="val" id="quickCompanyVal">0,0 %</div>
+            <div class="delta warn" id="quickCompanyDelta">Cobertura ICR</div>
+            <p class="small" style="margin-top:5px;font-size:11px">Ratio EBITDA / Intereses financieros</p>
+          </div>
+          <div class="hero-kpi home-kpi">
+            <div class="name"><span id="qHomeName">INE Hogar</span> <span class="tag red" style="padding:2px 6px;font-size:10px">Hipotecado</span></div>
+            <div class="val" id="quickHomeVal">0,0 %</div>
+            <div class="delta bad" id="quickHomeDelta">Cuota mensual</div>
+            <p class="small" style="margin-top:5px;font-size:11px">Impacto en renta disponible familiar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico Comparativo Interactivo -->
+    <div class="panel">
+      <h2>Comparativa Visual del Impacto Relativo</h2>
+      <p class="small">Variación porcentual (%) de cada indicador frente al punto de referencia del BCE al 2,50 %. Observa cómo el canal bancario experimenta una mejora en el corto/medio plazo que luego se modera por la traslación tardía de los depósitos y el aumento de la morosidad.</p>
+      <svg id="compareBars" class="compare-svg" viewBox="0 0 900 290" role="img" aria-label="Gráfico de impacto"></svg>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i><strong id="legBank">Santander</strong>: Margen neto tras provisiones (%)</span>
+        <span><i style="background:var(--gold)"></i><strong id="legCompany">Telefónica</strong>: Ratio de cobertura de intereses ICR (%)</span>
+        <span><i style="background:var(--red)"></i><strong id="legHome">Hogar INE</strong>: Cuota mensual de hipoteca (%)</span>
+      </div>
+    </div>
+
+    <!-- Tabla Dinámica Temporal -->
+    <div class="panel">
+      <h3>Transmisión Temporal del Impulso Monetario</h3>
+      <p class="small">Haz clic en cualquier fila para fijar el horizonte temporal, o pulsa en los encabezados para navegar al simulador detallado.</p>
+      <div style="overflow-x:auto">
+        <table class="compare-table timeline-table">
+          <thead>
+            <tr>
+              <th>Horizonte</th>
+              <th><button type="button" class="tablelink" data-go="mortgagePage">Hogar · Cuota y Esfuerzo ↗</button></th>
+              <th><button type="button" class="tablelink" data-go="companyPage">Empresa · Gasto e ICR ↗</button></th>
+              <th><button type="button" class="tablelink" data-go="bankPage">Banco · Margen Bruto (NII) ↗</button></th>
+              <th><button type="button" class="tablelink" data-go="bankPage">Banco · Provisiones de Riesgo ↗</button></th>
+              <th><button type="button" class="tablelink" data-go="bankPage">Banco · Margen Neto ↗</button></th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Acceso Directo a los Canales -->
+    <div class="panel">
+      <h3>Explora Cada Canal Específico</h3>
+      <p class="small">Accede al módulo individual para seleccionar cualquier banco del IBEX 35, empresa de distintos niveles de apalancamiento o perfil autonómico de hipoteca.</p>
+      <div class="navtiles">
+        <button type="button" class="navtile" data-go="bankPage">
+          <span class="tag green">Canal Bancario</span>
+          <strong id="navBankName">Banco Santander</strong>
+          <span>Pass-through empírico (BdE), beta depósitos y provisiones →</span>
+        </button>
+        <button type="button" class="navtile" data-go="companyPage">
+          <span class="tag gold">Canal Corporativo</span>
+          <strong id="companyNavName">Telefónica</strong>
+          <span>Sensibilidad financiera auditada, ICR y apalancamiento →</span>
+        </button>
+        <button type="button" class="navtile" data-go="mortgagePage">
+          <span class="tag red">Canal Hogares</span>
+          <strong id="homeNavName">Hipoteca Media INE</strong>
+          <span>Efecto renta, tasa de esfuerzo y revisión semestral/anual →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 2: CANAL BANCARIO -->
+  <section id="bankPage" hidden>
+    <div class="panel">
+      <div class="entity-head">
+        <div class="entity-title">
+          <div class="icon bank">🏦</div>
+          <div>
+            <h2 id="bankH2">Banco Santander</h2>
+            <p class="small">Canal de intermediación financiera: traslación a tipos activos vs pasivos y coste de crédito</p>
+          </div>
+        </div>
+        <span class="tag green">Calibración Empírica Banco de España</span>
+      </div>
+
+      <!-- SELECTOR DIRECTO DE BANCOS (SIN CÓDIGO NI PROMPT) -->
+      <div class="catalog-box">
+        <div class="catalog-title">🔍 Selecciona un Banco del Catálogo (1 Clic)</div>
+        <input type="text" class="catalog-search" id="bankSearchInput" placeholder="Escribe para filtrar: BBVA, CaixaBank, Sabadell, Bankinter, Unicaja...">
+        <div class="entity-pills" id="bankPills"></div>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div id="bankControls"></div>
+          <div class="results" id="bankResults"></div>
+        </div>
+        <div>
+          <svg id="bankChart" class="minichart" viewBox="0 0 560 190" preserveAspectRatio="none"></svg>
+          <p class="small">Curva de margen tras provisiones estimadas en función del tipo de interés del BCE.</p>
+          <div class="facts" id="bankFacts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cuadro Metodológico: Clave para la Defensa del Proyecto (Prof. Luis) -->
+    <div class="theory-box">
+      <h4>💡 Justificación Teórica y Empírica: ¿Por qué el margen mejora primero y se reduce después?</h4>
+      <p class="small">El objetivo del modelo <b>no es predecir una cifra contable exacta</b>, sino explicar el <b>mecanismo económico de transmisión</b> documentado por el <b>Banco de España (Documento Ocasional 2312 - Mayordomo & Roibás)</b>:</p>
+      <ul class="small" style="margin:8px 0;padding-left:20px">
+        <li><b>Fase de Expansión (3 a 12 meses):</b> El activo crediticio (euríbor y crédito comercial a tipo variable) reprecia con rapidez (beta observada de ~82%). Por el contrario, la elevada liquidez acumulada permite a las entidades congelar la remuneración en cuentas a la vista (beta empírica de solo 7,5% en hogares, y ~22% en el total pasivo). El margen de intereses (NII) se ensancha bruscamente.</li>
+        <li><b>Fase de Contracción (12 a 24 meses):</b> La clientela reacciona rotando saldos hacia depósitos a plazo remunerados y Letras del Tesoro (la beta agregada de depósitos sube al 38%). Al mismo tiempo, los deudores reducen deuda cara (amortizaciones extraordinarias de ~6,5% de la cartera) y la carga financiera acumulada eleva las provisiones por mora (+10 pb de coste de riesgo). El margen neto se comprime.</li>
+      </ul>
+    </div>
+
+    <!-- Dinámica de Elasticidad y Desfase -->
+    <div class="panel">
+      <h3>Mecanismo de Transmisión: Desfase Empírico de Elasticidades Activo vs Pasivo</h3>
+      <p class="small">Evolución de las betas de traslación calibradas según los estudios econométricos del Banco de España:</p>
+      <div id="bankTimeline" class="bank-timeline"></div>
+
+      <h3 style="margin-top:24px">Descomposición Analítica del Balance Bancario</h3>
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Plazo</th>
+              <th>Pass-through Crédito</th>
+              <th>Pass-through Pasivo</th>
+              <th>Créditos Vivos</th>
+              <th>Ingresos Crédito</th>
+              <th>Coste Depósitos</th>
+              <th>Margen Bruto (NII)</th>
+              <th>Provisiones Mora</th>
+              <th>Margen Neto*</th>
+            </tr>
+          </thead>
+          <tbody id="bankDecomposition"></tbody>
+        </table>
+      </div>
+      <p class="small" style="margin-top:10px">* Margen Neto del ejercicio = Margen de intereses menos coste de riesgo incremental supuesto por el aumento del servicio de la deuda (10 pb empíricos según IEF BdE).</p>
+    </div>
+
+    <!-- Trayectoria Mensual del Margen NII (0 a 24 Meses) -->
+    <div class="panel">
+      <h3>Ruta Mensual del NII: Dinámica de Ingresos vs Costes de Financiación</h3>
+      <p class="small">Variación acumulada mensual del margen de intermediación frente al punto base. La brecha entre la curva verde (ingresos crédito) y la curva ámbar (coste pasivo) define la rentabilidad neta extraordinaria.</p>
+      <svg id="niiPath" class="compare-svg" viewBox="0 0 900 260" role="img" aria-label="Ruta mensual del NII"></svg>
+      <div class="legend">
+        <span><i style="background:#0b8271"></i>Δ Ingresos por préstamos (+)</span>
+        <span><i style="background:#b87508"></i>Δ Coste de remuneración de depósitos (−)</span>
+        <span><i style="background:#0f2236"></i>Δ Margen de Intereses Neto (NII)</span>
+      </div>
+      <p class="small" id="niiPathText" style="margin-top:12px;font-weight:600"></p>
+    </div>
+
+    <!-- Formulario para calibrar tu propio banco -->
+    <div class="panel">
+      <details class="edit-panel">
+        <summary>⚙️ <strong>Personalizar o Calibrar Parámetros de Este Banco</strong> <span class="small">(Opcional)</span></summary>
+        <p class="small" style="margin:12px 0">Modifica directamente cualquier supuesto numérico del balance para modelar un banco a medida:</p>
+        <div class="formgrid" id="bankFields"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn entity-reset" data-reset="bankPage">Restablecer datos del banco seleccionado</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 3: CANAL CORPORATIVO -->
+  <section id="companyPage" hidden>
+    <div class="panel">
+      <div class="entity-head">
+        <div class="entity-title">
+          <div class="icon company">🏢</div>
+          <div>
+            <h2>Canal Corporativo: Cobertura de Intereses y Deuda</h2>
+            <p class="small">Sensibilidad del gasto financiero ante variaciones de tipos según el volumen de deuda y estructura de cobertura</p>
+          </div>
+        </div>
+        <span class="tag gold">Tres niveles de apalancamiento</span>
+      </div>
+
+      <!-- SELECTOR DIRECTO DE EMPRESAS (SIN CÓDIGO NI PROMPT) -->
+      <div class="catalog-box">
+        <div class="catalog-title">🔍 Selecciona la Empresa de Referencia en 1 Clic</div>
+        <input type="text" class="catalog-search" id="companySearchInput" placeholder="Filtra: Telefónica, Inditex, Cellnex, Iberdrola, Repsol, Grifols, Ferrovial...">
+        <div class="entity-pills" id="companyPills"></div>
+      </div>
+
+      <div id="companyControls" style="margin:16px 0 20px"></div>
+      <div id="companyTriple" class="company-triple"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Comparativa Estructural del Tejido Empresarial</h3>
+      <p class="small">Evolución del ratio de cobertura de intereses (ICR = EBITDA / Gastos Financieros) bajo el escenario de tipos seleccionado:</p>
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Perfil de Deuda</th>
+              <th>Deuda Neta</th>
+              <th>EBITDA Anual</th>
+              <th>Intereses Base</th>
+              <th>Intereses Simulados</th>
+              <th>ICR Base</th>
+              <th>ICR Simulado</th>
+              <th>Estado Financiero</th>
+            </tr>
+          </thead>
+          <tbody id="companyCompareBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Personalización de Empresa Propia -->
+    <div class="panel">
+      <details class="edit-panel">
+        <summary>⚙️ <strong>Simular los Estados Financieros de Otra Empresa</strong> <span class="small">(Calibración propia)</span></summary>
+        <p class="small" style="margin:12px 0">Introduce los datos de cualquier empresa para analizar su vulnerabilidad a la política del BCE:</p>
+        <div class="formgrid" id="companyFields"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn entity-reset" data-reset="companyPage">Restablecer valores de Telefónica</button>
+        </div>
+        <div class="facts" id="customCompanyResults" style="margin-top:16px"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 4: CANAL HOGARES / HIPOTECAS -->
+  <section id="mortgagePage" hidden>
+    <div class="panel">
+      <div class="entity-head">
+        <div class="entity-title">
+          <div class="icon home">🏠</div>
+          <div>
+            <h2 id="homeH2">Canal Hogares: Hipoteca y Renta Disponible</h2>
+            <p class="small">Transmisión de los tipos a la cuota hipotecaria mensual y cálculo del esfuerzo financiero familiar</p>
+          </div>
+        </div>
+        <span class="tag red">Revisión semestral / anual</span>
+      </div>
+
+      <!-- SELECTOR DIRECTO DE HIPOTECAS / CCAA -->
+      <div class="catalog-box">
+        <div class="catalog-title">🔍 Selecciona el Perfil Hipotecario y Geográfico (1 Clic)</div>
+        <input type="text" class="catalog-search" id="homeSearchInput" placeholder="Filtra: INE Nacional, Madrid, Cataluña, Andalucía, País Vasco, Hipoteca Joven...">
+        <div class="entity-pills" id="homePills"></div>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div id="homeControls"></div>
+          <div class="results" id="homeResults"></div>
+        </div>
+        <div>
+          <svg id="homeChart" class="minichart" viewBox="0 0 560 190" preserveAspectRatio="none"></svg>
+          <p class="small">Evolución de la cuota mensual (€/mes) en función del tipo de intervención del BCE.</p>
+          <div class="facts" id="homeFacts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparativa Fija vs Variable & Umbral de Esfuerzo -->
+    <div class="panel">
+      <h3>Comparativa Didáctica: Hipoteca Fija vs Hipoteca Variable</h3>
+      <p class="small">Análisis del grado de inmunidad financiera familiar ante los shocks de tipos de interés:</p>
+      <div class="hero-metrics" style="margin-top:14px">
+        <div class="hero-kpi">
+          <div class="name">Hipoteca Variable Simulada</div>
+          <div class="val" id="mortVarCuota">0 €</div>
+          <div class="delta" id="mortVarDelta">Tasa de esfuerzo: 0%</div>
+          <p class="small" style="margin-top:5px" id="mortVarText">Expuesta al ciclo del Euríbor</p>
+        </div>
+        <div class="hero-kpi">
+          <div class="name">Hipoteca Fija Equivalente (3,00%)</div>
+          <div class="val" id="mortFixCuota">0 €</div>
+          <div class="delta good">Cuota estable garantizada</div>
+          <p class="small" style="margin-top:5px">Sin variación de cuota por shock de tipos</p>
+        </div>
+        <div class="hero-kpi">
+          <div class="name">Diferencial Mensual de Seguridad</div>
+          <div class="val" id="mortDiffCuota">0 €</div>
+          <div class="delta" id="mortDiffBadge">Sobrecoste / Ahorro</div>
+          <p class="small" style="margin-top:5px">Diferencia neta mensual en bolsillo</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personalización de Hipoteca -->
+    <div class="panel">
+      <details class="edit-panel">
+        <summary>⚙️ <strong>Modificar Condiciones de Tu Propia Hipoteca</strong> <span class="small">(Importe, plazo y renta)</span></summary>
+        <p class="small" style="margin:12px 0">Modifica el capital pendiente, plazo restante o ingresos netos para calcular tu situación exacta:</p>
+        <div class="formgrid" id="homeFields"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn entity-reset" data-reset="mortgagePage">Restablecer valores INE</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 5: MATRIZ DE ESTRÉS & HEATMAP -->
+  <section id="matrixPage" hidden>
+    <div class="panel">
+      <div class="entity-head">
+        <div class="entity-title">
+          <div class="icon matrix">📊</div>
+          <div>
+            <h2>Matriz de Sensibilidad y Estrés Multidimensional</h2>
+            <p class="small">Visión panorámica de shocks de tipos (−150 pb a +250 pb) frente a los tres horizontes de maduración</p>
+          </div>
+        </div>
+        <span class="tag purple">Análisis de Resiliencia</span>
+      </div>
+      <p class="small">Esta matriz calcula instantáneamente el comportamiento de la entidad bancaria (<span id="matrixBankName">Santander</span>), la corporativa (<span id="matrixCompName">Telefónica</span>) y la hipoteca familiar (<span id="matrixHomeName">INE</span>) ante múltiples escenarios simultáneos de tipos:</p>
+
+      <h3 style="margin-top:20px">1. Banco: Variación del Margen Neto tras Provisiones (%)</h3>
+      <div style="overflow-x:auto"><table class="heatmap-table" id="matrixBankTable"></table></div>
+
+      <h3 style="margin-top:24px">2. Empresa: Ratio de Cobertura de Intereses (ICR en veces)</h3>
+      <div style="overflow-x:auto"><table class="heatmap-table" id="matrixCompanyTable"></table></div>
+
+      <h3 style="margin-top:24px">3. Hogar: Tasa de Esfuerzo Financiero de la Hipoteca (% sobre renta neta)</h3>
+      <div style="overflow-x:auto"><table class="heatmap-table" id="matrixHomeTable"></table></div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 6: NOTICIAS, FUENTES Y METODOLOGÍA EMPÍRICA -->
+  <section id="newsPage" hidden>
+    <div class="panel">
+      <h2>Marco Teórico, Evidencia Empírica y Fuentes Primarias</h2>
+      <p class="small" style="margin-bottom:18px">Calibración fundamentada en estudios econométricos y publicaciones oficiales del Banco de España, el Banco Central Europeo y el Instituto Nacional de Estadística (Asignatura: Análisis de Servicios Financieros - ICADE).</p>
+      
+      <div class="newsgrid">
+        <div class="news">
+          <div class="tagline">Banco de España · Doc. Ocasional 2312</div>
+          <h4>Mayordomo & Roibás (2023)</h4>
+          <p><i>«La traslación de los tipos de interés de mercado a los tipos de interés bancarios»</i>. Demuestra que la traslación a los depósitos en España fue inusualmente lenta (beta de apenas 7,5% en hogares y 22% global a 12 meses) por el exceso estructural de liquidez.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.bde.es/f/webbde/SES/Secciones/Publicaciones/PublicacionesSeriadas/DocumentosOcasionales/23/Fich/do2312.pdf">Documento Ocasional 2312 BdE ↗</a></p>
+        </div>
+
+        <div class="news">
+          <div class="tagline">Banco de España · IEF 2023-2024</div>
+          <h4>Coste del Riesgo (CoR)</h4>
+          <p>El Informe de Estabilidad Financiera documenta un coste del riesgo base de 30-40 pb, con un incremento empírico de ~10 pb en escenarios de tipos elevados sostenidos durante más de un año por esfuerzo del servicio de la deuda.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.bde.es/bde/es/secciones/informes/boletines/informe-de-estabilidad-financiera/">Informe de Estabilidad Financiera BdE ↗</a></p>
+        </div>
+
+        <div class="news">
+          <div class="tagline">Central de Balances BdE (CBBE)</div>
+          <h4>Cobertura Corporativa</h4>
+          <p>La Central de Balances constata que las grandes empresas españolas mantienen entre un 75% y un 82% de su deuda a tipo fijo o con derivados de cobertura, explicando la sensibilidad atenuada de firmas como Telefónica o Iberdrola.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.bde.es/bde/es/areas-actuacion/analisis-economico/central-de-balances/">Central de Balances BdE ↗</a></p>
+        </div>
+
+        <div class="news">
+          <div class="tagline">Instituto Nacional de Estadística</div>
+          <h4>163.738 € Media INE</h4>
+          <p>Importe medio oficial de las nuevas hipotecas sobre vivienda en España según la Estadística de Hipotecas registrales, con un tipo inicial del 3,96% y un plazo medio de 24-25 años.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736170236&menu=ultiDatos&idp=1254735576757">Estadística Registral INE ↗</a></p>
+        </div>
+
+        <div class="news">
+          <div class="tagline">Banco Central Europeo</div>
+          <h4>2,50 % DFR (Ancla €STR)</h4>
+          <p>La facilidad de depósito del BCE (Deposit Facility Rate) fija el coste de oportunidad del dinero en la Eurozona y rige la formación de curvas de tipos de interés interbancarias.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html">Tipos Oficiales del BCE ↗</a></p>
+        </div>
+
+        <div class="news">
+          <div class="tagline">Cuentas Auditadas CNMV 2024-2025</div>
+          <h4>Balances Oficiales</h4>
+          <p>Créditos y depósitos consolidados de Banco Santander (1,04 billones €), BBVA, CaixaBank; Deuda y EBITDA auditado de Telefónica e Inditex.</p>
+          <p style="margin-top:10px"><a target="_blank" rel="noopener" href="https://www.cnmv.es/">Registro Oficial de la CNMV ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notificación Toast -->
+  <div class="toast" id="toastNotice">✓ Copiado al portapapeles</div>
+
+  <div class="footer">
+    <div><strong>Análisis de Servicios Financieros</strong> · ICADE Universidad Pontificia Comillas · Curso 5</div>
+    <div>Beatriz Díaz Shaw y Sara Foncueva · Simulador Contrastado con Evidencia Empírica del Banco de España</div>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   CATÁLOGO NATIVO DE ENTIDADES Y CALIBRACIÓN EMPÍRICA (BANCO DE ESPAÑA)
+   Basado en Documento Ocasional 2312 (Mayordomo & Roibás, 2023) e IEF BdE
+   ===================================================================== */
+const BANK_CATALOG = {
+  santander: {
+    name: 'Banco Santander',
+    country: 'España / Global',
+    loans: 1037288,
+    deposits: 1041200,
+    loanRate: 3.80,
+    depositRate: 0.90,
+    loanBeta: 82,              // Beta empírica crédito 12M (BdE Doc. Ocasional 2312)
+    depositBeta: 22,           // Beta empírica pasivo minorista total 12M (BdE)
+    depositCompetition: 16,    // Beta alcanza 38% a 24M por rotación a plazos
+    loanRunoff: 6.5,           // Desapalancamiento empírico documentado por BdE
+    risk: 0.10,                // Incremento de 10 pb en coste de riesgo (IEF BdE)
+    desc: 'Mayor banco español por activos. Cifras oficiales auditadas consolidadas 2024-2025.'
+  },
+  bbva: {
+    name: 'BBVA',
+    country: 'España / México / Turquía',
+    loans: 415200,
+    deposits: 428500,
+    loanRate: 4.10,
+    depositRate: 0.85,
+    loanBeta: 85,
+    depositBeta: 20,
+    depositCompetition: 15,
+    loanRunoff: 6.0,
+    risk: 0.11,
+    desc: 'Alta sensibilidad positiva inicial por cartera minorista ligada a tipo variable en España y mercados internacionales.'
+  },
+  caixabank: {
+    name: 'CaixaBank',
+    country: 'España / Portugal',
+    loans: 362400,
+    deposits: 395100,
+    loanRate: 3.65,
+    depositRate: 0.75,
+    loanBeta: 80,
+    depositBeta: 18,
+    depositCompetition: 14,
+    loanRunoff: 5.5,
+    risk: 0.09,
+    desc: 'Líder en depósitos minoristas en España. Menor beta de pasivo inicial debido a la gran masa de cuentas a la vista estables.'
+  },
+  sabadell: {
+    name: 'Banco Sabadell',
+    country: 'España / Reino Unido',
+    loans: 154300,
+    deposits: 168200,
+    loanRate: 3.95,
+    depositRate: 0.95,
+    loanBeta: 84,
+    depositBeta: 24,
+    depositCompetition: 16,
+    loanRunoff: 6.5,
+    risk: 0.12,
+    desc: 'Especialista en pymes en España y banca minorista con TSB en Reino Unido. Fuerte elasticidad activa inicial.'
+  },
+  bankinter: {
+    name: 'Bankinter',
+    country: 'España / Portugal / Irlanda',
+    loans: 78500,
+    deposits: 81300,
+    loanRate: 3.70,
+    depositRate: 1.10,
+    loanBeta: 86,
+    depositBeta: 30,
+    depositCompetition: 15,
+    loanRunoff: 4.5,
+    risk: 0.06,
+    desc: 'Modelo de bajo coste de riesgo crediticio. Mayor traslación pasiva por oferta activa de cuentas nómina remuneradas.'
+  },
+  unicaja: {
+    name: 'Unicaja Banco',
+    country: 'España',
+    loans: 51200,
+    deposits: 74800,
+    loanRate: 3.55,
+    depositRate: 0.65,
+    loanBeta: 78,
+    depositBeta: 16,
+    depositCompetition: 14,
+    loanRunoff: 5.5,
+    risk: 0.09,
+    desc: 'Excedente estructural de depósitos sobre créditos (LDR < 70%). Cartera crediticia con fuerte componente hipotecario.'
+  }
+};
+
+const COMPANY_CATALOG = {
+  telefonica: {
+    name: 'Telefónica',
+    level: 'Apalancamiento intermedio · Cobertura 80% Fija',
+    grossDebt: 34339,
+    netDebt: 26824,
+    ebitda: 11918,
+    interestBase: 1470,
+    sensitivity: 107, // Cifra auditada de sensibilidad publicada por Telefónica (+1 pp = +107 M€)
+    desc: 'Operador de telecomunicaciones. Su memoria oficial refleja que el 80% de la deuda está a tipo fijo, limitando el shock al 20% flotante.'
+  },
+  inditex: {
+    name: 'Inditex',
+    level: 'Caja neta positiva (+10.958 M€) · Inmune',
+    grossDebt: 2,
+    netDebt: -10958,
+    ebitda: 11267,
+    interestBase: 215, // Coste financiero por arrendamientos operativos (IFRS 16)
+    sensitivity: 0.02,
+    desc: 'Cuentas auditadas consolidadas: 10.958 M€ de caja neta y sin deuda financiera tradicional. La subida de tipos eleva sus ingresos financieros.'
+  },
+  cellnex: {
+    name: 'Cellnex Telecom',
+    level: 'Apalancamiento elevado · Deuda Neta / EBITDA 6,28×',
+    grossDebt: 22433,
+    netDebt: 20818,
+    ebitda: 3315,
+    interestBase: 471,
+    sensitivity: 48,
+    desc: 'Infraestructuras intensivas en capital. Ratio reportado de 6,28x; sensible al encarecimiento del coste de refinanciación.'
+  },
+  iberdrola: {
+    name: 'Iberdrola',
+    level: 'Deuda corporativa con alta cobertura fija (>80%)',
+    grossDebt: 52800,
+    netDebt: 47900,
+    ebitda: 15100,
+    interestBase: 1850,
+    sensitivity: 120,
+    desc: 'Gran multinacional energética. La Central de Balances del BdE refleja cómo blinda más del 80% de su deuda a tipo fijo a largo plazo.'
+  },
+  repsol: {
+    name: 'Repsol',
+    level: 'Bajo apalancamiento · Energética integrada',
+    grossDebt: 9800,
+    netDebt: 2100,
+    ebitda: 7200,
+    interestBase: 380,
+    sensitivity: 25,
+    desc: 'Generación sólida de caja y deuda neta reducida, permitiendo un ratio de cobertura de intereses holgado (>15x).'
+  },
+  grifols: {
+    name: 'Grifols',
+    level: 'Apalancamiento elevado post-adquisiciones',
+    grossDebt: 11200,
+    netDebt: 9800,
+    ebitda: 1650,
+    interestBase: 640,
+    sensitivity: 75,
+    desc: 'Sector hemoderivados y salud. Esfuerzo de desapalancamiento significativo con un servicio de deuda representativo sobre el EBITDA.'
+  }
+};
+
+const HOME_CATALOG = {
+  nacional: {
+    name: 'Hipoteca Media INE (Nacional)',
+    principal: 163738,   // Importe medio oficial del INE (Estadística de Hipotecas)
+    years: 25,           // Plazo medio registrado
+    mortgageRate: 3.96,  // Tipo de interés inicial medio en España (INE)
+    mortgageBeta: 100,
+    revision: 12,        // Inercia anual típica de revisión con Euríbor 12M
+    income: 2800,        // Renta media neta del hogar (Encuesta de Condiciones de Vida INE)
+    desc: 'Dato oficial de la Estadística Registral de Hipotecas del INE. Dos aportantes de salario mediano en España.'
+  },
+  madrid: {
+    name: 'Comunidad de Madrid',
+    principal: 238500,
+    years: 26,
+    mortgageRate: 3.85,
+    mortgageBeta: 100,
+    revision: 12,
+    income: 3500,
+    desc: 'Mayor importe crediticio medio en España según datos registrales, compensado por rentas netas superiores.'
+  },
+  cataluna: {
+    name: 'Cataluña',
+    principal: 182400,
+    years: 25,
+    mortgageRate: 3.90,
+    mortgageBeta: 100,
+    revision: 12,
+    income: 3050,
+    desc: 'Segundo mercado hipotecario nacional por volumen de compraventas e hipotecas constituidas.'
+  },
+  andalucia: {
+    name: 'Andalucía',
+    principal: 132800,
+    years: 24,
+    mortgageRate: 4.05,
+    mortgageBeta: 100,
+    revision: 12,
+    income: 2300,
+    desc: 'Préstamo medio más moderado pero con rentas promedio menores, lo que eleva el esfuerzo relativo.'
+  },
+  paisvasco: {
+    name: 'País Vasco',
+    principal: 194200,
+    years: 25,
+    mortgageRate: 3.75,
+    mortgageBeta: 100,
+    revision: 12,
+    income: 3350,
+    desc: 'Sólida renta disponible familiar media y tipos bancarios ligeramente más competitivos.'
+  },
+  joven: {
+    name: 'Perfil Jóvenes / Primer Comprador',
+    principal: 210000,
+    years: 30,
+    mortgageRate: 4.15,
+    mortgageBeta: 100,
+    revision: 6,
+    income: 2250,
+    desc: 'Financiación al 85-90% del valor de tasación con revisión semestral. Tasa de esfuerzo vulnerable (>35%).'
+  }
+};
+
+/* =====================================================================
+   ESTADO DINÁMICO DE LA APLICACIÓN
+   ===================================================================== */
+let selectedBankKey = 'santander';
+let selectedCompanyKey = 'telefonica';
+let selectedHomeKey = 'nacional';
+
+let rate = 2.50; // Tipo oficial BCE
+let months = 12; // Horizonte (3, 12 o 24 meses)
+
+let bankData = { ...BANK_CATALOG.santander };
+let companyData = { ...COMPANY_CATALOG.telefonica };
+let homeData = { ...HOME_CATALOG.nacional };
+
+/* Utilidades de formato */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = n => `${n >= 0 ? '+' : ''}${fmt(n, 1)} %`;
+const moneyM = n => `${fmt(n, 0)} M€`;
+const money = n => `${fmt(n, 0)} €`;
+
+/* Cuota mensual hipotecaria (Método Francés) */
+function payment(p, t, n) {
+  const r = (t / 100) / 12;
+  if (Math.abs(r) < 1e-9) return p / n;
+  return p * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+}
+
+/* Curvas de traslación bancaria temporal calibradas con datos del Banco de España */
+function bankStages(m) {
+  // Coeficientes empíricos contrastados con Banco de España (Doc. Ocasional 2312 - Mayordomo & Roibás):
+  // 12 meses: Crédito traslada el 82%; Pasivo traslada solo el 22% (cuentas a la vista casi congeladas).
+  // 24 meses: Depósitos suben hacia el 38% por competencia y rotación a plazos; se amortiza un 6,5% de crédito.
+  const creditBeta12 = Math.max(0, Math.min(100, bankData.loanBeta));
+  const depositBeta12 = Math.max(0, Math.min(100, bankData.depositBeta));
+  const depositBeta24 = Math.max(0, Math.min(100, depositBeta12 + bankData.depositCompetition));
+  
+  // A 3 meses: el crédito variable de corto plazo empieza a repreciar (~35%); los depósitos a la vista apenas reaccionan (~18% del 22% = ~4%)
+  const creditBeta3 = creditBeta12 * 0.40;
+  const depositBeta3 = depositBeta12 * 0.20;
+  const creditBeta24 = Math.min(100, creditBeta12 + 8);
+
+  const nodes = [
+    { m: 0, credit: 0, deposit: 0, runoff: 0 },
+    { m: 3, credit: creditBeta3, deposit: depositBeta3, runoff: 0 },
+    { m: 12, credit: creditBeta12, deposit: depositBeta12, runoff: 0 },
+    { m: 24, credit: creditBeta24, deposit: depositBeta24, runoff: bankData.loanRunoff }
+  ];
+
+  let lo = nodes[0], hi = nodes[nodes.length - 1];
+  for (let i = 1; i < nodes.length; i++) {
+    if (m <= nodes[i].m) { hi = nodes[i]; lo = nodes[i - 1]; break; }
+  }
+  const t = Math.max(0, Math.min(1, (m - lo.m) / (hi.m - lo.m || 1)));
+  const mix = k => lo[k] + (hi[k] - lo[k]) * t;
+  return { creditBeta: mix('credit'), depositBeta: mix('deposit'), runoff: mix('runoff') };
+}
+
+/* Cálculo cuantitativo integral */
+function calc(r = rate, m = months) {
+  const delta = r - 2.50; // Shock frente al tipo base 2,50%
+  const transmission = bankStages(m);
+
+  // 1. Canal Bancario
+  const loansOutstanding = bankData.loans * (1 - transmission.runoff / 100);
+  const loanYield = Math.max(0, bankData.loanRate + delta * (transmission.creditBeta / 100));
+  const depositCost = Math.max(0, bankData.depositRate + delta * (transmission.depositBeta / 100));
+  
+  const loanIncome = loansOutstanding * (loanYield / 100);
+  const depositExpense = bankData.deposits * (depositCost / 100);
+  const bankNII = loanIncome - depositExpense;
+
+  const baseLoanIncome = loansOutstanding * (bankData.loanRate / 100);
+  const baseDepositExpense = bankData.deposits * (bankData.depositRate / 100);
+  const bankBase = baseLoanIncome - baseDepositExpense;
+
+  // Provisiones por riesgo de crédito sobrevenido (Informe de Estabilidad Financiera BdE: +10 pb tras 12M)
+  const riskCost = Math.max(delta, 0) * bankData.loans * (bankData.risk / 100) * Math.max((m - 12) / 12, 0);
+  const bankNet = bankNII - riskCost;
+  const bankP = bankBase !== 0 ? ((bankNet / bankBase) - 1) * 100 : 0;
+
+  // 2. Canal Corporativo (Central de Balances y sensibilidad auditada)
+  const effectiveSensitivity = companyData.sensitivity * Math.min(m / 12, 1);
+  const interestSim = Math.max(1, companyData.interestBase + delta * effectiveSensitivity);
+  const coverBase = companyData.ebitda / Math.max(1, companyData.interestBase);
+  const coverSim = companyData.ebitda / interestSim;
+  const coverP = ((coverSim / coverBase) - 1) * 100;
+
+  // 3. Canal Hogares (INE y método francés)
+  const totalMonths = homeData.years * 12;
+  const homeBase = payment(homeData.principal, homeData.mortgageRate, totalMonths);
+  const mortgageRateSim = Math.max(0, homeData.mortgageRate + delta * (homeData.mortgageBeta / 100));
+  const homeSim = (m >= homeData.revision) ? payment(homeData.principal, mortgageRateSim, totalMonths) : homeBase;
+  const homeP = ((homeSim / homeBase) - 1) * 100;
+  const effortRatio = (homeSim / Math.max(1, homeData.income)) * 100;
+  const annualImpact = (homeSim - homeBase) * 12;
+
+  return {
+    delta,
+    loansOutstanding,
+    loanYield,
+    depositCost,
+    loanIncome,
+    depositExpense,
+    bankBase,
+    bankNII,
+    riskCost,
+    bankNet,
+    bankP,
+    creditBeta: transmission.creditBeta,
+    depositBeta: transmission.depositBeta,
+    runoff: transmission.runoff,
+    interestBase: companyData.interestBase,
+    interestSim,
+    coverBase,
+    coverSim,
+    coverP,
+    homeBase,
+    homeSim,
+    homeP,
+    mortgageRateSim,
+    effortRatio,
+    annualImpact
+  };
+}
+
+/* =====================================================================
+   RENDERIZADO DE COMPONENTES Y VISTAS
+   ===================================================================== */
+
+/* Gráfico de Barras Comparativo en SVG */
+function renderComparisonBars() {
+  const z = calc(rate, months);
+  const values = [
+    { label: bankData.name, desc: 'Margen Neto tras Provisiones*', value: z.bankP, color: '#0b8271', target: 'bankPage' },
+    { label: companyData.name, desc: 'Cobertura de Intereses (ICR)', value: z.coverP, color: '#b87508', target: 'companyPage' },
+    { label: homeData.name, desc: 'Cuota Mensual Hipotecaria', value: z.homeP, color: '#c4412d', target: 'mortgagePage' }
+  ];
+
+  const el = document.getElementById('compareBars');
+  const W = 900, L = 230, R = 115, top = 34, bot = 265;
+  const maxAbs = Math.max(8, ...values.map(v => Math.abs(v.value))) * 1.15;
+  const scale = x => L + (x + maxAbs) * (W - L - R) / (2 * maxAbs);
+  const zero = scale(0), pos = [70, 145, 220];
+
+  let html = '';
+  [-1, -0.5, 0, 0.5, 1].forEach(f => {
+    const v = maxAbs * f;
+    const x = scale(v);
+    html += `<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="${f === 0 ? '#64748b' : '#e2e8f0'}" stroke-dasharray="${f === 0 ? '5 4' : '0'}" stroke-width="${f === 0 ? 1.5 : 1}"/>`;
+    html += `<text x="${x}" y="285" font-size="12" text-anchor="middle" fill="#64748b" font-weight="600">${fmt(v, 0)}%</text>`;
+  });
+
+  values.forEach((v, i) => {
+    const y = pos[i];
+    const end = scale(v.value);
+    html += `<text x="16" y="${y - 2}" font-size="16" font-weight="800" fill="#0f2236">${v.label}</text>`;
+    html += `<text x="16" y="${y + 18}" font-size="12" fill="#64748b">${v.desc}</text>`;
+    html += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#edf2f7" stroke-width="16" stroke-linecap="round"/>`;
+    html += `<rect x="${Math.min(zero, end)}" y="${y - 12}" width="${Math.max(2, Math.abs(end - zero))}" height="24" rx="8" fill="${v.color}"/>`;
+    html += `<circle cx="${end}" cy="${y}" r="6" stroke="#fff" stroke-width="2" fill="${v.color}"/>`;
+    html += `<text x="${W - 95}" y="${y + 5}" font-size="16" font-weight="800" fill="${v.color}">${pct(v.value)}</text>`;
+  });
+
+  el.innerHTML = html;
+}
+
+/* Mini gráficos reactivos */
+function miniChart(svgEl, seriesFn, color) {
+  if (!svgEl) return;
+  const W = 560, H = 190, L = 46, R = 16, T = 18, B = 28;
+  const xs = Array.from({ length: 25 }, (_, i) => i / 4);
+  const pts = xs.map(x => ({ x, y: seriesFn(x) }));
+  let vals = pts.map(p => p.y);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (Math.abs(max - min) < 1e-6) { min -= 1; max += 1; }
+  const pad = (max - min) * 0.12 || 1; min -= pad; max += pad;
+  const sx = x => L + (x / 6) * (W - L - R);
+  const sy = y => T + (max - y) / (max - min) * (H - T - B);
+
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    const y = min + (max - min) * i / 3;
+    html += `<line x1="${L}" y1="${sy(y)}" x2="${W - R}" y2="${sy(y)}" stroke="#e2e8f0"/>`;
+  }
+  for (let x = 0; x <= 6; x += 2) {
+    html += `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">${x}%</text>`;
+  }
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1)).join(' ');
+  const nowY = seriesFn(rate), baseY = seriesFn(2.5);
+
+  html += `<line x1="${sx(2.5)}" x2="${sx(2.5)}" y1="${T}" y2="${H - B}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;
+  html += `<line x1="${sx(rate)}" x2="${sx(rate)}" y1="${T}" y2="${H - B}" stroke="#0f2236" stroke-width="1.5"/>`;
+  html += `<path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  html += `<circle cx="${sx(2.5)}" cy="${sy(baseY)}" r="5" fill="#fff" stroke="${color}" stroke-width="2"/>`;
+  html += `<circle cx="${sx(rate)}" cy="${sy(nowY)}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+  svgEl.innerHTML = html;
+}
+
+/* Ruta Mensual del NII Bancario */
+function renderNIIpath() {
+  const el = document.getElementById('niiPath');
+  if (!el) return;
+  const W = 900, H = 260, L = 75, R = 24, T = 20, B = 34;
+  const S = Array.from({ length: 25 }, (_, m) => {
+    const a = calc(rate, m), b = calc(2.5, m);
+    return { m, loan: a.loanIncome - b.loanIncome, dep: -(a.depositExpense - b.depositExpense), nii: a.bankNII - b.bankNII };
+  });
+
+  const all = S.flatMap(o => [o.loan, o.dep, o.nii, 0]);
+  let mn = Math.min(...all), mx = Math.max(...all);
+  if (mx - mn < 1e-6) { mn -= 1; mx += 1; }
+  const pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+  const sx = m => L + m / 24 * (W - L - R);
+  const sy = v => T + (mx - v) / (mx - mn) * (H - T - B);
+
+  let h = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = mn + (mx - mn) * i / 4;
+    h += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#e2e8f0"/><text x="${L - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${fmt(v, 0)}</text>`;
+  }
+  h += `<line x1="${L}" x2="${W - R}" y1="${sy(0)}" y2="${sy(0)}" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+
+  [0, 3, 6, 12, 18, 24].forEach(m => {
+    h += `<text x="${sx(m)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">${m === 0 ? '0' : m + 'm'}</text>`;
+  });
+
+  [3, 12, 24].forEach(m => {
+    h += `<line x1="${sx(m)}" x2="${sx(m)}" y1="${T}" y2="${H - B}" stroke="${m === months ? '#0f2236' : '#cbd5e1'}" stroke-dasharray="${m === months ? '0' : '4 4'}" stroke-width="${m === months ? 2 : 1}"/>`;
+  });
+
+  const line = (k, c, w) => `<path d="${S.map((o, i) => (i ? 'L' : 'M') + sx(o.m).toFixed(1) + ' ' + sy(o[k]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  h += line('loan', '#0b8271', 2.5) + line('dep', '#b87508', 2.5) + line('nii', '#0f2236', 3.5);
+  el.innerHTML = h;
+
+  const tx = document.getElementById('niiPathText');
+  if (!tx) return;
+  if (Math.abs(rate - 2.5) < 1e-9) {
+    tx.textContent = 'Mueve el tipo BCE (+100 pb o −100 pb) para observar la trayectoria dinámica entre los ingresos por activos y el coste del pasivo.';
+    return;
+  }
+  const sg = rate > 2.5 ? 1 : -1;
+  const best = S.reduce((a, o) => o.nii * sg > a.nii * sg ? o : a, S[0]);
+  const last = S[24];
+  const sgn = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 0) + ' M€';
+  tx.textContent = `Con el BCE al ${fmt(rate, 2)} %, el impacto diferencial máximo sobre el NII de ${bankData.name} se alcanza en el mes ${best.m} (${sgn(best.nii)} vs base) y converge a ${sgn(last.nii)} al mes 24. ` +
+    (sg > 0 ? 'Explicación del BdE: En los primeros 12 meses el crédito variable reprecia con beta del 82% mientras los depósitos a la vista apenas remuneran el 7,5%-22%. Tras el año, la rotación hacia depósitos a plazo eleva la beta al 38% y la amortización del 6,5% de préstamos recorta la ventaja.' : 'La bajada de tipos abarata el pasivo con retraso, mientras la cartera viva ajusta su rendimiento de inmediato a la baja.');
+}
+
+/* Controlador visual reusable */
+function controlBlock(color, extra = '') {
+  return `
+    <div class="panel" style="padding:18px;margin:0">
+      <div class="controller-head">
+        <div><div class="small">Tipo BCE fijado</div><div class="rate-big" style="font-size:38px">${fmt(rate, 2)} %</div></div>
+        <div>
+          <div class="delta-bce ${rate > 2.5 ? 'pos' : rate < 2.5 ? 'neg' : 'neutral'}">${rate === 2.5 ? 'Escenario Base' : `${rate > 2.5 ? '+' : ''}${fmt(rate - 2.5, 2)} pp vs 2,50%`}</div>
+          <div class="small" style="margin-top:6px">Horizonte: <b>${months} meses</b></div>
+        </div>
+      </div>
+      <input class="control page-slider" type="range" min="0" max="6" step="0.25" value="${rate}">
+      <div class="ticks"><span>0%</span><span>Base 2,50%</span><span>6%</span></div>
+      <div class="btnrow page-rates">
+        <button class="btn ${rate === 1.5 ? 'active' : ''}" data-rate="1.5">−1 pp</button>
+        <button class="btn ${rate === 2.5 ? 'active' : ''}" data-rate="2.5">Base</button>
+        <button class="btn ${rate === 3.5 ? 'active' : ''}" data-rate="3.5">+1 pp</button>
+        <button class="btn ${rate === 4.5 ? 'active' : ''}" data-rate="4.5">+2 pp</button>
+      </div>
+      <div class="btnrow page-months">
+        <button class="btn ${months === 3 ? 'active' : ''}" data-month="3">3 meses</button>
+        <button class="btn ${months === 12 ? 'active' : ''}" data-month="12">12 meses</button>
+        <button class="btn ${months === 24 ? 'active' : ''}" data-month="24">24 meses</button>
+      </div>
+      ${extra}
+    </div>`;
+}
+
+/* Renderizado: Portada Comparativa */
+function renderCompare() {
+  const x = calc();
+  document.getElementById('compareRate').textContent = `${fmt(rate, 2)} %`;
+  const deltaBadge = document.getElementById('compareDelta');
+  if (rate === 2.5) {
+    deltaBadge.className = 'delta-bce neutral';
+    deltaBadge.textContent = 'Escenario Base (2,50 %)';
+  } else if (rate > 2.5) {
+    deltaBadge.className = 'delta-bce pos';
+    deltaBadge.textContent = `+${fmt(rate - 2.5, 2)} pp frente al 2,50 %`;
+  } else {
+    deltaBadge.className = 'delta-bce neg';
+    deltaBadge.textContent = `${fmt(rate - 2.5, 2)} pp frente al 2,50 %`;
+  }
+
+  document.getElementById('compareMonthsTxt').textContent = `${months} meses`;
+  document.getElementById('quickBankVal').textContent = pct(x.bankP);
+  document.getElementById('quickCompanyVal').textContent = pct(x.coverP);
+  document.getElementById('quickHomeVal').textContent = pct(x.homeP);
+
+  document.querySelectorAll('#compareRates .btn').forEach(b => b.classList.toggle('active', +b.dataset.rate === rate));
+  document.querySelectorAll('#compareHorizons .btn').forEach(b => b.classList.toggle('active', +b.dataset.month === months));
+  document.getElementById('compareSlider').value = rate;
+
+  renderComparisonBars();
+
+  const horizons = [3, 12, 24];
+  const stateText = n => `${n >= 0 ? '+' : ''}${fmt(n, 0)} M€`;
+  document.getElementById('compareBody').innerHTML = horizons.map(m => {
+    const z = calc(rate, m);
+    const selected = (m === months);
+    return `<tr class="${selected ? 'selected-horizon' : ''}" data-horizon="${m}" tabindex="0">
+      <td><span class="horizon-label">T + ${m}M</span><strong>${m === 3 ? 'Corto Plazo' : m === 12 ? 'Medio Plazo' : 'Largo Plazo'}</strong></td>
+      <td><button type="button" class="tablelink" data-go="mortgagePage"><strong>${money(z.homeSim)}/mes</strong></button><span class="cell-sub">Esfuerzo: ${fmt(z.effortRatio, 1)}% · ${pct(z.homeP)}</span></td>
+      <td><button type="button" class="tablelink" data-go="companyPage"><strong>${moneyM(z.interestSim)}</strong></button><span class="cell-sub">ICR: ${fmt(z.coverSim, 2)}× · ${pct(z.coverP)}</span></td>
+      <td><button type="button" class="tablelink" data-go="bankPage"><strong class="good">${moneyM(z.bankNII)}</strong></button><span class="cell-sub">${stateText(z.bankNII - z.bankBase)} vs base</span></td>
+      <td><button type="button" class="tablelink" data-go="bankPage"><strong class="bad">${z.riskCost > 0 ? '−' + moneyM(z.riskCost) : '0 M€'}</strong></button><span class="cell-sub">Mora incremental (+10 pb)</span></td>
+      <td><button type="button" class="tablelink" data-go="bankPage"><strong>${moneyM(z.bankNet)}</strong></button><span class="cell-sub">${stateText(z.bankNet - z.bankBase)} neto*</span></td>
+    </tr>`;
+  }).join('');
+
+  document.querySelectorAll('[data-horizon]').forEach(row => {
+    const setHorizon = () => { months = +row.dataset.horizon; render(); };
+    row.addEventListener('click', e => { if (e.target.closest('[data-go]')) return; setHorizon(); });
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setHorizon(); } });
+  });
+  bindNav();
+}
+
+/* Renderizado: Pestaña Banco */
+function renderBank() {
+  const x = calc();
+  document.getElementById('bankControls').innerHTML = controlBlock('var(--green)');
+  document.getElementById('bankResults').innerHTML = `
+    <div class="result-card"><div class="label">Margen de Intereses (NII)</div><div class="num">${moneyM(x.bankNII)}</div><div class="small">Ingresos créditos menos coste depósitos</div></div>
+    <div class="result-card"><div class="label">Provisiones Incrementales</div><div class="num bad">${moneyM(x.riskCost)}</div><div class="small">Coste de riesgo mora (+10 pb según IEF BdE)</div></div>
+    <div class="result-card"><div class="label">Margen Neto Ajustado*</div><div class="num ${x.bankP >= 0 ? 'good' : 'bad'}">${moneyM(x.bankNet)}</div><div class="small">${pct(x.bankP)} vs referencia temporal</div></div>`;
+
+  miniChart(document.getElementById('bankChart'), r => calc(r, months).bankNet, '#0b8271');
+
+  document.getElementById('bankFacts').innerHTML = `
+    <div class="fact"><div class="k">Créditos Vivos (${months}M)</div><div class="v">${moneyM(x.loansOutstanding)}</div><p>Base ${moneyM(bankData.loans)}; desapalancamiento real BdE ${fmt(x.runoff, 1)}%.</p></div>
+    <div class="fact"><div class="k">Depósitos Totales</div><div class="v">${moneyM(bankData.deposits)}</div><p>Volumen comercial de referencia.</p></div>
+    <div class="fact"><div class="k">Pass-Through Crédito</div><div class="v">${fmt(x.creditBeta, 0)} %</div><p>Beta empírica activo (BdE Doc. 2312).</p></div>
+    <div class="fact"><div class="k">Pass-Through Pasivo</div><div class="v">${fmt(x.depositBeta, 0)} %</div><p>Beta depósitos ponderada agregada.</p></div>
+    <div class="fact"><div class="k">Rendimiento Crédito</div><div class="v">${fmt(x.loanYield, 2)} %</div><p>Rendimiento medio simulado sobre cartera.</p></div>
+    <div class="fact"><div class="k">Coste de Depósitos</div><div class="v">${fmt(x.depositCost, 2)} %</div><p>Coste medio ponderado del pasivo.</p></div>`;
+
+  const stages = [3, 12, 24];
+  const titles = { 3: 'Ajuste Inmediato (3M)', 12: 'Pico de Margen (12M)', 24: 'Presión Competitiva (24M)' };
+  const explain = {
+    3: 'El crédito variable empieza a repreciar (beta 33%). Los depósitos a la vista mantienen inercia absoluta (~4%).',
+    12: 'Máximo desfase positivo documentado por el BdE: el crédito asimila el 82% del shock y los depósitos totales solo el 22%.',
+    24: 'La remuneración de depósitos sube al 38% por rotación a plazos, se amortiza un 6,5% de crédito y afloran provisiones.'
+  };
+
+  document.getElementById('bankTimeline').innerHTML = stages.map(m => {
+    const z = calc(rate, m);
+    return `<article class="time-stage ${m === months ? 'chosen' : ''}" onclick="months=${m};render();">
+      <div class="stage-top"><b>T + ${m} meses</b><span>${titles[m]}</span></div>
+      <div class="stage-stat">${moneyM(z.bankNII)}</div>
+      <div class="small">NII Bruto Estimado</div>
+      <div class="mini-track"><span style="width:${Math.min(z.creditBeta, 100)}%;background:#0b8271"></span></div>
+      <div class="stage-caption">Créditos: ${fmt(z.creditBeta, 0)}% traslación</div>
+      <div class="mini-track"><span style="width:${Math.min(z.depositBeta, 100)}%;background:#b87508"></span></div>
+      <div class="stage-caption">Depósitos: ${fmt(z.depositBeta, 0)}% traslación</div>
+      <p class="small" style="margin-top:8px">${explain[m]}</p>
+    </article>`;
+  }).join('');
+
+  document.getElementById('bankDecomposition').innerHTML = stages.map(m => {
+    const z = calc(rate, m);
+    return `<tr class="${m === months ? 'selected-horizon' : ''}">
+      <td><strong>T + ${m}M</strong></td>
+      <td>${fmt(z.creditBeta, 0)} %</td>
+      <td>${fmt(z.depositBeta, 0)} %</td>
+      <td>${moneyM(z.loansOutstanding)}</td>
+      <td>${moneyM(z.loanIncome)}</td>
+      <td>${moneyM(z.depositExpense)}</td>
+      <td><strong>${moneyM(z.bankNII)}</strong></td>
+      <td>${z.riskCost > 0 ? '−' + moneyM(z.riskCost) : '0 M€'}</td>
+      <td><strong class="good">${moneyM(z.bankNet)}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+/* Helper para simular compañías */
+function companySim(p, r = rate, m = months) {
+  const d = r - 2.50;
+  const sens = p.sensitivity * Math.min(m / 12, 1);
+  const interest = Math.max(1, p.interestBase + d * sens);
+  const covBase = p.ebitda / Math.max(1, p.interestBase);
+  const covSim = p.ebitda / interest;
+  return { interest, covBase, covSim, change: ((covSim / covBase) - 1) * 100 };
+}
+
+/* Renderizado: Pestaña Empresa */
+function renderCompany() {
+  document.getElementById('companyControls').innerHTML = controlBlock('var(--gold)');
+
+  const keys = Object.keys(COMPANY_CATALOG);
+  const colors = { telefonica: '#b87508', inditex: '#0b8271', cellnex: '#c4412d', iberdrola: '#1d63b8', repsol: '#e67e22', grifols: '#8e44ad' };
+
+  document.getElementById('companyTriple').innerHTML = keys.slice(0, 3).map(k => {
+    const p = COMPANY_CATALOG[k];
+    const z = companySim(p);
+    return `<article class="company-mini">
+      <h3>${esc(p.name)} <span class="tag ${k === selectedCompanyKey ? 'gold' : 'blue'}" style="font-size:10px">${k === selectedCompanyKey ? 'Seleccionada' : 'Referencia'}</span></h3>
+      <div class="level">${p.level}</div>
+      <div class="small">Ratio de Cobertura EBITDA / Intereses</div>
+      <div class="value">${fmt(z.covSim, 2)}×</div>
+      <div class="${z.change >= 0 ? 'good' : 'bad'}" style="font-weight:800;font-size:14px">${pct(z.change)} vs base</div>
+      <svg id="chart_${k}" class="minichart" viewBox="0 0 560 190" preserveAspectRatio="none"></svg>
+      <div class="factline"><span>Deuda Neta</span><strong>${moneyM(p.netDebt)}</strong></div>
+      <div class="factline"><span>EBITDA</span><strong>${moneyM(p.ebitda)}</strong></div>
+      <div class="factline"><span>Intereses Simulados</span><strong>${moneyM(z.interest)}</strong></div>
+      <div class="factline"><span>Sensibilidad Auditada (+1 pp)</span><strong>${fmt(p.sensitivity, 2)} M€</strong></div>
+      <p class="small" style="margin-top:10px">${esc(p.desc)}</p>
+    </article>`;
+  }).join('');
+
+  keys.slice(0, 3).forEach(k => {
+    miniChart(document.getElementById('chart_' + k), r => companySim(COMPANY_CATALOG[k], r, months).covSim, colors[k] || '#b87508');
+  });
+
+  document.getElementById('companyCompareBody').innerHTML = keys.map(k => {
+    const p = COMPANY_CATALOG[k];
+    const z = companySim(p);
+    const health = z.covSim > 5 ? '<span class="tag green">Muy Solvente</span>' : z.covSim > 2.5 ? '<span class="tag gold">Aceptable</span>' : '<span class="tag red">Bajo Presión</span>';
+    return `<tr style="${k === selectedCompanyKey ? 'background:#fdfcf7;font-weight:700' : ''}">
+      <td><strong>${esc(p.name)}</strong></td>
+      <td>${esc(p.level)}</td>
+      <td>${moneyM(p.netDebt)}</td>
+      <td>${moneyM(p.ebitda)}</td>
+      <td>${moneyM(p.interestBase)}</td>
+      <td>${moneyM(z.interest)}</td>
+      <td>${fmt(z.covBase, 2)}×</td>
+      <td><strong>${fmt(z.covSim, 2)}×</strong></td>
+      <td>${health}</td>
+    </tr>`;
+  }).join('');
+
+  const own = calc();
+  document.getElementById('customCompanyResults').innerHTML = `
+    <div class="fact"><div class="k">EBITDA Actual</div><div class="v">${moneyM(companyData.ebitda)}</div></div>
+    <div class="fact"><div class="k">Cobertura ICR Simulada</div><div class="v">${fmt(own.coverSim, 2)}×</div><p>${pct(own.coverP)} vs escenario inicial.</p></div>`;
+}
+
+/* Renderizado: Pestaña Hogares */
+function renderHome() {
+  const x = calc();
+  const extra = `
+    <div class="field" style="margin-top:14px">
+      <label>Frecuencia de revisión de la hipoteca</label>
+      <select id="pageRevision">
+        <option value="6" ${homeData.revision === 6 ? 'selected' : ''}>Semestral (Revisa antes)</option>
+        <option value="12" ${homeData.revision === 12 ? 'selected' : ''}>Anual (Inercia de 12 meses)</option>
+      </select>
+    </div>`;
+
+  document.getElementById('homeControls').innerHTML = controlBlock('var(--red)', extra);
+  document.getElementById('homeResults').innerHTML = `
+    <div class="result-card"><div class="label">Cuota Base</div><div class="num">${money(x.homeBase)}/m</div><div class="small">Tipo inicial ${fmt(homeData.mortgageRate, 2)}%</div></div>
+    <div class="result-card"><div class="label">Cuota Simulada</div><div class="num">${money(x.homeSim)}/m</div><div class="small">Con BCE al ${fmt(rate, 2)}%</div></div>
+    <div class="result-card"><div class="label">Impacto Anual Neto</div><div class="num ${x.annualImpact <= 0 ? 'good' : 'bad'}">${x.annualImpact >= 0 ? '+' : ''}${money(x.annualImpact)}</div><div class="small">en renta disponible familiar</div></div>`;
+
+  miniChart(document.getElementById('homeChart'), r => calc(r, months).homeSim, '#c4412d');
+
+  const effortBadge = x.effortRatio > 40 ? 'bad' : x.effortRatio > 30 ? 'warn' : 'good';
+  document.getElementById('homeFacts').innerHTML = `
+    <div class="fact"><div class="k">Capital Hipotecario</div><div class="v">${money(homeData.principal)}</div><p>Importe vivo oficial de la hipoteca media INE.</p></div>
+    <div class="fact"><div class="k">Plazo Restante</div><div class="v">${homeData.years} años</div><p>Duración de la amortización francesa.</p></div>
+    <div class="fact"><div class="k">Tipo Hipotecario Aplicado</div><div class="v">${fmt(x.mortgageRateSim, 2)} %</div><p>Tras la traslación completa del shock.</p></div>
+    <div class="fact"><div class="k">Tasa de Esfuerzo Familiar</div><div class="v ${effortBadge}">${fmt(x.effortRatio, 1)} %</div><p>${x.effortRatio > 35 ? '⚠️ Supera el umbral prudencial del 35% del BdE' : '✓ Carga financiera dentro de parámetros saludables'}</p></div>`;
+
+  // Comparador Fija vs Variable
+  const fixedCuota = payment(homeData.principal, 3.00, homeData.years * 12);
+  const diff = x.homeSim - fixedCuota;
+  document.getElementById('mortVarCuota').textContent = `${money(x.homeSim)}/mes`;
+  document.getElementById('mortVarDelta').textContent = `Tasa de esfuerzo: ${fmt(x.effortRatio, 1)}%`;
+  document.getElementById('mortFixCuota').textContent = `${money(fixedCuota)}/mes`;
+  document.getElementById('mortDiffCuota').textContent = `${diff >= 0 ? '+' : ''}${money(diff)}/mes`;
+  const diffBadge = document.getElementById('mortDiffBadge');
+  if (diff > 0) {
+    diffBadge.className = 'delta bad';
+    diffBadge.textContent = `Sobrecoste variable: ${money(diff * 12)}/año`;
+  } else {
+    diffBadge.className = 'delta good';
+    diffBadge.textContent = `Ahorro variable: ${money(Math.abs(diff * 12))}/año`;
+  }
+
+  const pr = document.getElementById('pageRevision');
+  if (pr) {
+    pr.addEventListener('change', e => {
+      homeData.revision = +e.target.value;
+      render();
+    });
+  }
+}
+
+/* Renderizado: Pestaña Matriz de Sensibilidad & Estrés */
+function renderMatrix() {
+  const ratesList = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0];
+  const horizons = [3, 12, 24];
+
+  document.getElementById('matrixBankName').textContent = bankData.name;
+  document.getElementById('matrixCompName').textContent = companyData.name;
+  document.getElementById('matrixHomeName').textContent = homeData.name;
+
+  // 1. Tabla Banco (% Margen Neto)
+  let bankHtml = `<thead><tr><th>Tipo BCE</th>${horizons.map(h => `<th>T + ${h}M</th>`).join('')}</tr></thead><tbody>`;
+  ratesList.forEach(r => {
+    bankHtml += `<tr><td><strong>${fmt(r, 2)}%</strong> ${r === 2.5 ? '(Base)' : ''}</td>`;
+    horizons.forEach(h => {
+      const z = calc(r, h);
+      const val = z.bankP;
+      const color = val > 5 ? 'good' : val < -5 ? 'bad' : 'warn';
+      bankHtml += `<td><span class="cell-heat ${color}">${pct(val)}</span></td>`;
+    });
+    bankHtml += `</tr>`;
+  });
+  bankHtml += `</tbody>`;
+  document.getElementById('matrixBankTable').innerHTML = bankHtml;
+
+  // 2. Tabla Empresa (ICR)
+  let compHtml = `<thead><tr><th>Tipo BCE</th>${horizons.map(h => `<th>T + ${h}M</th>`).join('')}</tr></thead><tbody>`;
+  ratesList.forEach(r => {
+    compHtml += `<tr><td><strong>${fmt(r, 2)}%</strong> ${r === 2.5 ? '(Base)' : ''}</td>`;
+    horizons.forEach(h => {
+      const z = calc(r, h);
+      const val = z.coverSim;
+      const color = val >= 4 ? 'good' : val >= 2 ? 'warn' : 'bad';
+      compHtml += `<td><span class="cell-heat ${color}">${fmt(val, 2)}×</span></td>`;
+    });
+    compHtml += `</tr>`;
+  });
+  compHtml += `</tbody>`;
+  document.getElementById('matrixCompanyTable').innerHTML = compHtml;
+
+  // 3. Tabla Hogar (% Esfuerzo)
+  let homeHtml = `<thead><tr><th>Tipo BCE</th>${horizons.map(h => `<th>T + ${h}M</th>`).join('')}</tr></thead><tbody>`;
+  ratesList.forEach(r => {
+    homeHtml += `<tr><td><strong>${fmt(r, 2)}%</strong> ${r === 2.5 ? '(Base)' : ''}</td>`;
+    horizons.forEach(h => {
+      const z = calc(r, h);
+      const val = z.effortRatio;
+      const color = val <= 30 ? 'good' : val <= 40 ? 'warn' : 'bad';
+      homeHtml += `<td><span class="cell-heat ${color}">${fmt(val, 1)}%</span></td>`;
+    });
+    homeHtml += `</tr>`;
+  });
+  homeHtml += `</tbody>`;
+  document.getElementById('matrixHomeTable').innerHTML = homeHtml;
+}
+
+/* Renderizado: Formularios de calibración personalizada */
+function renderForms() {
+  const sets = {
+    bankFields: [
+      ['loans', 'Créditos totales a la clientela (M€)', bankData.loans],
+      ['deposits', 'Depósitos de la clientela (M€)', bankData.deposits],
+      ['loanRate', 'Rendimiento medio créditos (%)', bankData.loanRate],
+      ['depositRate', 'Coste medio de depósitos (%)', bankData.depositRate],
+      ['loanBeta', 'Pass-through créditos a 12M (%)', bankData.loanBeta],
+      ['depositBeta', 'Pass-through depósitos a 12M (%)', bankData.depositBeta],
+      ['depositCompetition', 'Aumento beta depósitos a 24M (pp)', bankData.depositCompetition],
+      ['loanRunoff', 'Desapalancamiento cartera a 24M (%)', bankData.loanRunoff],
+      ['risk', 'Coste de riesgo mora incremental (%)', bankData.risk]
+    ],
+    companyFields: [
+      ['grossDebt', 'Deuda financiera bruta (M€)', companyData.grossDebt],
+      ['netDebt', 'Deuda financiera neta (M€)', companyData.netDebt],
+      ['ebitda', 'EBITDA anual de referencia (M€)', companyData.ebitda],
+      ['interestBase', 'Gastos financieros base (M€)', companyData.interestBase],
+      ['sensitivity', 'Sensibilidad financiera por +1 pp (M€)', companyData.sensitivity]
+    ],
+    homeFields: [
+      ['principal', 'Capital hipotecario pendiente (€)', homeData.principal],
+      ['years', 'Plazo de amortización (años)', homeData.years],
+      ['mortgageRate', 'Tipo hipotecario inicial (%)', homeData.mortgageRate],
+      ['mortgageBeta', 'Traslación del Euríbor (%)', homeData.mortgageBeta],
+      ['income', 'Renta neta mensual del hogar (€)', homeData.income]
+    ]
+  };
+
+  Object.entries(sets).forEach(([containerId, fields]) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = fields.map(([key, label, val]) => `
+      <div class="field">
+        <label for="input_${key}">${label}</label>
+        <input id="input_${key}" type="number" step="any" data-target="${containerId}" data-key="${key}" value="${val}">
+      </div>`).join('');
+  });
+
+  document.querySelectorAll('[data-target]').forEach(input => {
+    input.addEventListener('change', () => {
+      const v = Number(input.value);
+      const key = input.dataset.key;
+      const target = input.dataset.target;
+      if (!Number.isFinite(v) || v < 0) return;
+
+      if (target === 'bankFields') bankData[key] = v;
+      if (target === 'companyFields') companyData[key] = v;
+      if (target === 'homeFields') homeData[key] = v;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.entity-reset').forEach(btn => {
+    btn.onclick = () => {
+      const resetType = btn.dataset.reset;
+      if (resetType === 'bankPage') bankData = { ...BANK_CATALOG[selectedBankKey] };
+      if (resetType === 'companyPage') companyData = { ...COMPANY_CATALOG[selectedCompanyKey] };
+      if (resetType === 'mortgagePage') homeData = { ...HOME_CATALOG[selectedHomeKey] };
+      render();
+    };
+  });
+}
+
+/* =====================================================================
+   CATÁLOGO NATIVO INTERACTIVO: PILAS Y BÚSQUEDA SIN CLAUDE NI CÓDIGO
+   ===================================================================== */
+function buildNativeCatalog() {
+  // 1. Selector Bancos
+  const bankPillsContainer = document.getElementById('bankPills');
+  const bankSearch = document.getElementById('bankSearchInput');
+
+  function renderBankPills(filter = '') {
+    const term = filter.toLowerCase().trim();
+    const keys = Object.keys(BANK_CATALOG).filter(k => {
+      const b = BANK_CATALOG[k];
+      return b.name.toLowerCase().includes(term) || b.country.toLowerCase().includes(term);
+    });
+    bankPillsContainer.innerHTML = keys.map(k => {
+      const b = BANK_CATALOG[k];
+      const active = (k === selectedBankKey);
+      return `<button type="button" class="entity-pill ${active ? 'active' : ''}" data-bank="${k}">
+        <strong>${esc(b.name)}</strong>
+        <span class="badge">(${moneyM(b.loans)})</span>
+      </button>`;
+    }).join('');
+
+    bankPillsContainer.querySelectorAll('[data-bank]').forEach(btn => {
+      btn.onclick = () => {
+        selectedBankKey = btn.dataset.bank;
+        bankData = { ...BANK_CATALOG[selectedBankKey] };
+        render();
+        renderBankPills(bankSearch.value);
+      };
+    });
+  }
+  renderBankPills();
+  bankSearch.addEventListener('input', e => renderBankPills(e.target.value));
+
+  // 2. Selector Empresas
+  const compPillsContainer = document.getElementById('companyPills');
+  const compSearch = document.getElementById('companySearchInput');
+
+  function renderCompanyPills(filter = '') {
+    const term = filter.toLowerCase().trim();
+    const keys = Object.keys(COMPANY_CATALOG).filter(k => {
+      const c = COMPANY_CATALOG[k];
+      return c.name.toLowerCase().includes(term) || c.level.toLowerCase().includes(term);
+    });
+    compPillsContainer.innerHTML = keys.map(k => {
+      const c = COMPANY_CATALOG[k];
+      const active = (k === selectedCompanyKey);
+      return `<button type="button" class="entity-pill ${active ? 'active' : ''}" data-comp="${k}">
+        <strong>${esc(c.name)}</strong>
+        <span class="badge">(${esc(c.level)})</span>
+      </button>`;
+    }).join('');
+
+    compPillsContainer.querySelectorAll('[data-comp]').forEach(btn => {
+      btn.onclick = () => {
+        selectedCompanyKey = btn.dataset.comp;
+        companyData = { ...COMPANY_CATALOG[selectedCompanyKey] };
+        render();
+        renderCompanyPills(compSearch.value);
+      };
+    });
+  }
+  renderCompanyPills();
+  compSearch.addEventListener('input', e => renderCompanyPills(e.target.value));
+
+  // 3. Selector Hipotecas
+  const homePillsContainer = document.getElementById('homePills');
+  const homeSearch = document.getElementById('homeSearchInput');
+
+  function renderHomePills(filter = '') {
+    const term = filter.toLowerCase().trim();
+    const keys = Object.keys(HOME_CATALOG).filter(k => {
+      const h = HOME_CATALOG[k];
+      return h.name.toLowerCase().includes(term);
+    });
+    homePillsContainer.innerHTML = keys.map(k => {
+      const h = HOME_CATALOG[k];
+      const active = (k === selectedHomeKey);
+      return `<button type="button" class="entity-pill ${active ? 'active' : ''}" data-home="${k}">
+        <strong>${esc(h.name)}</strong>
+        <span class="badge">(${money(h.principal)})</span>
+      </button>`;
+    }).join('');
+
+    homePillsContainer.querySelectorAll('[data-home]').forEach(btn => {
+      btn.onclick = () => {
+        selectedHomeKey = btn.dataset.home;
+        homeData = { ...HOME_CATALOG[selectedHomeKey] };
+        render();
+        renderHomePills(homeSearch.value);
+      };
+    });
+  }
+  renderHomePills();
+  homeSearch.addEventListener('input', e => renderHomePills(e.target.value));
+}
+
+/* Enlace de Eventos de la Interfaz */
+function bindEvents() {
+  // Pestañas
+  document.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
+      document.querySelectorAll('main section').forEach(s => s.hidden = (s.id !== b.dataset.tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Slider Portada
+  document.getElementById('compareSlider').oninput = e => { rate = +e.target.value; render(); };
+  document.querySelectorAll('#compareRates .btn').forEach(b => b.onclick = () => { rate = +b.dataset.rate; render(); });
+  document.querySelectorAll('#compareHorizons .btn').forEach(b => b.onclick = () => { months = +b.dataset.month; render(); });
+
+  // Botón Restablecer Todo
+  document.getElementById('btnResetAll').onclick = () => {
+    rate = 2.50;
+    months = 12;
+    selectedBankKey = 'santander';
+    selectedCompanyKey = 'telefonica';
+    selectedHomeKey = 'nacional';
+    bankData = { ...BANK_CATALOG.santander };
+    companyData = { ...COMPANY_CATALOG.telefonica };
+    homeData = { ...HOME_CATALOG.nacional };
+    render();
+    buildNativeCatalog();
+    showToast('✓ Simulador restablecido a parámetros iniciales');
+  };
+
+  // Botón Imprimir / PDF
+  document.getElementById('btnPrint').onclick = () => { window.print(); };
+
+  // Copiar Resumen Ejecutivo en Markdown
+  document.getElementById('btnCopyReport').onclick = () => {
+    const x = calc();
+    const md = `### INFORME EJECUTIVO: IMPACTO DE POLÍTICA MONETARIA (BCE)\n` +
+      `- **Fecha de Simulación**: ${new Date().toLocaleDateString('es-ES')}\n` +
+      `- **Tipo Oficial BCE Simulado**: ${fmt(rate, 2)}% (${rate === 2.5 ? 'Escenario Base' : `${rate > 2.5 ? '+' : ''}${fmt(rate - 2.5, 2)} pp vs 2,50%`})\n` +
+      `- **Horizonte Temporal**: ${months} meses\n` +
+      `- **Calibración Empírica**: Banco de España (Doc. Ocasional 2312 - Mayordomo & Roibás, 2023)\n\n` +
+      `#### 1. Canal Bancario (${bankData.name})\n` +
+      `- Margen de Intereses (NII): ${moneyM(x.bankNII)} (${pct(x.bankP)} vs base)\n` +
+      `- Pass-through empírico del crédito a 12M: ${fmt(x.creditBeta, 0)}%\n` +
+      `- Pass-through empírico de depósitos a 12M: ${fmt(x.depositBeta, 0)}% (inercia de cuentas a la vista)\n` +
+      `- Provisiones adicionales estimadas por morosidad (+10 pb): ${moneyM(x.riskCost)}\n` +
+      `- Margen Neto ajustado tras riesgo: ${moneyM(x.bankNet)}\n\n` +
+      `#### 2. Canal Corporativo (${companyData.name})\n` +
+      `- Intereses financieros totales: ${moneyM(x.interestSim)}\n` +
+      `- Ratio de cobertura de intereses (ICR = EBITDA / Intereses): ${fmt(x.coverSim, 2)}× (${pct(x.coverP)} vs base)\n` +
+      `- Sensibilidad auditada de la empresa (+1 pp): ${fmt(companyData.sensitivity, 2)} M€\n\n` +
+      `#### 3. Canal Hogares (${homeData.name})\n` +
+      `- Cuota hipotecaria mensual: ${money(x.homeSim)}/mes (${pct(x.homeP)} vs cuota base de ${money(x.homeBase)})\n` +
+      `- Tasa de esfuerzo sobre salario neto: ${fmt(x.effortRatio, 1)}% (${x.effortRatio > 35 ? 'ALERTA: Supera el umbral prudencial del 35% del BdE' : 'Nivel saludable'})\n` +
+      `- Impacto anual en bolsillo familiar: ${x.annualImpact >= 0 ? '+' : ''}${money(x.annualImpact)}/año\n\n` +
+      `*Simulador Académico ICADE - Análisis de Servicios Financieros*`;
+
+    navigator.clipboard.writeText(md).then(() => {
+      showToast('✓ Resumen ejecutivo copiado en formato Markdown');
+    }).catch(() => {
+      showToast('Error al copiar al portapapeles');
+    });
+  };
+}
+
+function bindNav() {
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.onclick = () => {
+      const targetId = el.dataset.go;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === targetId));
+      document.querySelectorAll('main section').forEach(s => s.hidden = (s.id !== targetId));
+      document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+}
+
+function bindDynamicSubpages() {
+  document.querySelectorAll('.page-slider').forEach(el => el.oninput = e => { rate = +e.target.value; render(); });
+  document.querySelectorAll('.page-rates .btn').forEach(b => b.onclick = () => { rate = +b.dataset.rate; render(); });
+  document.querySelectorAll('.page-months .btn').forEach(b => b.onclick = () => { months = +b.dataset.month; render(); });
+}
+
+function applyGlobalHeaders() {
+  const t = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  const h = (id, val) => { const e = document.getElementById(id); if (e) e.innerHTML = val; };
+
+  t('chipRate', `${fmt(rate, 2)} %`);
+  h('chipBank', `<span class="chip-tag bank">Banco</span> ${esc(bankData.name)} · Créditos <b>${moneyM(bankData.loans)}</b> · Depósitos <b>${moneyM(bankData.deposits)}</b>`);
+  h('chipCompany', `<span class="chip-tag company">Empresa</span> ${esc(companyData.name)} · EBITDA <b>${moneyM(companyData.ebitda)}</b> · Deuda Neta <b>${moneyM(companyData.netDebt)}</b>`);
+  h('chipHome', `<span class="chip-tag home">Hogar</span> ${esc(homeData.name)} · Principal <b>${money(homeData.principal)}</b> · Renta <b>${money(homeData.income)}/m</b>`);
+
+  t('tabBank', bankData.name);
+  t('tabCompany', companyData.name);
+  t('tabHome', homeData.name);
+
+  t('qBankName', bankData.name);
+  t('qCompName', companyData.name);
+  t('qHomeName', homeData.name);
+
+  t('legBank', bankData.name);
+  t('legCompany', companyData.name);
+  t('legHome', homeData.name);
+
+  t('bankH2', bankData.name);
+  t('homeH2', homeData.name);
+
+  t('navBankName', bankData.name);
+  t('companyNavName', companyData.name);
+  t('homeNavName', homeData.name);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toastNotice');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+/* Ciclo de renderizado global */
+function render() {
+  applyGlobalHeaders();
+  renderCompare();
+  renderBank();
+  renderCompany();
+  renderHome();
+  renderMatrix();
+  renderForms();
+  renderNIIpath();
+  bindDynamicSubpages();
+}
+
+/* Inicialización */
+buildNativeCatalog();
+bindEvents();
+render();
+
+/* Funcionalidades Modo App & PWA */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+const btnFs = document.getElementById('btnFullscreen');
+if (btnFs) {
+  btnFs.onclick = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      btnFs.textContent = '🗗 Salir Pantalla Completa';
+    } else {
+      document.exitFullscreen().catch(() => {});
+      btnFs.textContent = '⛶ Pantalla Completa';
+    }
+  };
+}
+
+let deferredPrompt;
+const btnInstall = document.getElementById('btnInstallApp');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (btnInstall) btnInstall.style.display = 'inline-flex';
+});
+
+if (btnInstall) {
+  btnInstall.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === 'accepted') btnInstall.style.display = 'none';
+    } else {
+      showToast('Para instalar como app: pulsa menú del navegador > "Instalar aplicación"');
+    }
+  };
+}
+</script>
+</body>
+</html>

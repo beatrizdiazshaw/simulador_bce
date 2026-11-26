@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2236"/>
+      <stop offset="100%" stop-color="#1d3550"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6d365"/>
+      <stop offset="100%" stop-color="#fda085"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Icon Squircle -->
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  
+  <!-- Outer Glow Ring -->
+  <rect x="24" y="24" width="464" height="464" rx="104" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+  
+  <!-- Stylized Classical Portico / Bank Pillar (Monetary Authority) -->
+  <path d="M120 180 L256 100 L392 180 Z" fill="url(#gold)"/>
+  <rect x="140" y="196" width="232" height="18" rx="4" fill="#ffffff" opacity="0.9"/>
+  
+  <!-- Columns -->
+  <rect x="156" y="226" width="32" height="130" rx="6" fill="#ffffff" opacity="0.95"/>
+  <rect x="240" y="226" width="32" height="130" rx="6" fill="#ffffff" opacity="0.95"/>
+  <rect x="324" y="226" width="32" height="130" rx="6" fill="#ffffff" opacity="0.95"/>
+  
+  <!-- Base -->
+  <rect x="124" y="366" width="264" height="24" rx="6" fill="#ffffff" opacity="0.9"/>
+  
+  <!-- Dynamic Transmission Curve (Interest rate shock wave) -->
+  <path d="M80 430 C 180 420, 240 370, 310 390 C 370 410, 410 330, 440 310" fill="none" stroke="url(#emerald)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="440" cy="310" r="14" fill="#10b981"/>
+  <circle cx="440" cy="310" r="24" fill="none" stroke="#10b981" stroke-width="3" opacity="0.5"/>
+</svg>
